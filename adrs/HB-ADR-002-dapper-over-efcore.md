@@ -1,11 +1,19 @@
-# ADR-002: Dapper over Entity Framework Core
+# HB-ADR-002: Dapper over Entity Framework Core
+
+> **Namespace Note (ADR-043)**: This is an Engineering Handbook pedagogical record (HB-ADR-002). For canonical binding ecosystem Architecture Decision Records (ADR-001–ADR-044 in `docs/adr/` and ADR-045–ADR-064 in `ARCHITECTURAL-DECISIONS.md`), see [docs/adr/](../../docs/adr/).
+
+## Status
+Accepted
+
+## Date
+2026-07-15
 
 | Field | Value |
 |---|---|
 | **Status** | Accepted |
 | **Date** | 2026-07-15 |
-| **Deciders** | Erickson López |
-| **Repos** | `dapper-extensions-pg`, `dotnet-enterprise-api` |
+| **Deciders** | Erickson Lopez |
+| **Repos** | `dotnet-dapper-extensions`, `dotnet-enterprise-api` |
 
 ---
 
@@ -26,7 +34,7 @@ The architecture is **Clean Architecture with PostgreSQL**. The target workloads
 
 ## Decision
 
-Use **Dapper** with a thin abstraction layer (`dapper-extensions-pg`) rather than Entity Framework Core.
+Use **Dapper** with a thin abstraction layer (`EricksonLopez.DapperExtensions` / `EricksonLopez.DapperExtensions.PostgreSql` in `dotnet-dapper-extensions`) rather than Entity Framework Core for core transactional persistence.
 
 ---
 
@@ -65,7 +73,7 @@ return await conn.QueryAsync<Product>(sql, new { CategoryId = 5, MinPrice = 100m
 EF Core's change tracker adds overhead per tracked entity. For bulk operations, EF Core has no native equivalent to PostgreSQL's `UNNEST`:
 
 ```sql
--- dapper-extensions-pg implements this directly
+-- EricksonLopez.DapperExtensions.PostgreSql implements this directly
 INSERT INTO products (name, price, category_id)
 SELECT * FROM UNNEST(@names::text[], @prices::numeric[], @category_ids::int[]);
 ```
@@ -100,7 +108,7 @@ Clean Architecture requires explicit dependency inversion. Repositories in the I
 - No N+1 query problem (developer writes the JOIN)
 - PostgreSQL-specific features are first-class
 - Unit testing repositories: inject `IDbConnection` mock (or use Testcontainers for integration)
-- `dapper-extensions-pg` provides `QueryPagedAsync<T>` and `BulkInsertAsync<T>` to avoid repetitive boilerplate
+- `EricksonLopez.DapperExtensions.PostgreSql` (`dotnet-dapper-extensions`) provides `BulkInsertAsync<T>` / `UNNEST` batching and `EricksonLopez.Pagination.Dapper` provides `Keyset` pagination to avoid repetitive boilerplate
 
 ### Negative
 - **No migrations:** database schema must be managed with a migration tool (Flyway, DbUp, or SQL scripts)
@@ -110,7 +118,7 @@ Clean Architecture requires explicit dependency inversion. Repositories in the I
 
 ### Mitigation
 
-Schema migrations are handled with **SQL files in version control** + DbUp in CI pipeline (planned). Each migration is a numbered `.sql` file applied exactly once.
+Schema migrations are handled with **version-controlled SQL migration scripts** applied deterministically before deployment. Each migration is a numbered `.sql` file applied exactly once.
 
 ---
 
@@ -127,6 +135,6 @@ Schema migrations are handled with **SQL files in version control** + DbUp in CI
 
 ## References
 
-- Implementation: [`dapper-extensions-pg`](https://github.com/ericksonlopezf/dapper-extensions-pg)
+- Implementation: [`dotnet-dapper-extensions`](https://github.com/ericksonlopezf/dotnet-dapper-extensions)
 - Usage: [`dotnet-enterprise-api/src/EnterpriseApi.Infrastructure/Persistence/Repositories/ProductRepository.cs`](https://github.com/ericksonlopezf/dotnet-enterprise-api)
 - Benchmark data: [`postgresql-lab/03-bulk-operations/experiments.sql`](https://github.com/ericksonlopezf/postgresql-lab)

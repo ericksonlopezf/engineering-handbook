@@ -169,7 +169,7 @@ public class TestDatabaseFixture : IAsyncLifetime
 
 | Scenario | Why |
 |---|---|
-| MediatR dispatch mechanism | Framework code — not our responsibility |
+| `EricksonLopez.Mediator` generated dispatch plumbing | Source-generated infrastructure — test handler and pipeline behavior |
 | Dapper SQL parsing | Library code |
 | FluentValidation attribute parsing | Library code |
 | `Result<T>` internal state | Test behavior, not Result's implementation |
@@ -181,8 +181,8 @@ public class TestDatabaseFixture : IAsyncLifetime
 
 | Layer | Target | Reason |
 |---|---|---|
-| Domain | 100% | All invariant paths must be covered |
-| Application handlers | 90%+ | All success + failure paths |
+| Domain | 100% line coverage + Stryker >= 95% (`ADR-064`, `concurrency <= 2`) | All invariant paths must be covered |
+| Application handlers | 90%+ line coverage + Stryker >= 95% (`ADR-064`, `concurrency <= 2`) | All success + failure paths |
 | Infrastructure | 0% unit / covered by integration | Mocked in unit tests |
 | API endpoints | Covered by integration | No unit tests for endpoints |
 

@@ -1,11 +1,19 @@
-# ADR-004: Keyset Pagination over OFFSET
+# HB-ADR-004: Keyset Pagination over OFFSET
+
+> **Namespace Note (ADR-043)**: This is an Engineering Handbook pedagogical record (HB-ADR-004). For canonical binding ecosystem Architecture Decision Records (ADR-001–ADR-044 in `docs/adr/` and ADR-045–ADR-064 in `ARCHITECTURAL-DECISIONS.md`), see [docs/adr/](../../docs/adr/).
+
+## Status
+Accepted
+
+## Date
+2026-07-15
 
 | Field | Value |
 |---|---|
 | **Status** | Accepted |
 | **Date** | 2026-07-15 |
-| **Deciders** | Erickson López |
-| **Repos** | `dapper-extensions-pg`, `dotnet-enterprise-api`, `postgresql-lab` |
+| **Deciders** | Erickson Lopez |
+| **Repos** | `dotnet-pagination`, `dotnet-dapper-extensions`, `dotnet-enterprise-api`, `postgresql-lab` |
 
 ---
 
@@ -13,13 +21,13 @@
 
 Both `dotnet-enterprise-api` and `angular-enterprise-app` expose paginated list endpoints. The classic approach (`LIMIT n OFFSET m`) is simple but degrades non-linearly as the offset grows.
 
-The `dapper-extensions-pg` library needs to provide a `QueryPagedAsync<T>` abstraction that works at scale.
+The `dotnet-pagination` (`EricksonLopez.Pagination.Dapper`, canonical `ADR-056`) library needs to provide a keyset seek query abstraction that works at scale across Dapper and PostgreSQL.
 
 ---
 
 ## Decision
 
-`dapper-extensions-pg` implements **keyset pagination** (also called the "seek method" or "cursor-based pagination") as the primary strategy for paginated queries over large datasets.
+`EricksonLopez.Pagination` and `EricksonLopez.Pagination.Dapper` implement **keyset pagination** (also called the "seek method" or "cursor-based pagination") as the primary strategy for paginated queries over large datasets.
 
 OFFSET pagination remains available for use cases where it's appropriate (small datasets, admin views requiring "jump to page N").
 
@@ -61,24 +69,23 @@ ORDER BY created_at DESC, id DESC
 LIMIT @PageSize;
 ```
 
-### .NET abstraction (`dapper-extensions-pg`)
+### .NET abstraction (`EricksonLopez.Pagination.Dapper`)
 
 ```csharp
-var page = await conn.QueryPagedAsync<Product>(
-    sql: "SELECT id, name, price, created_at FROM products WHERE is_active = TRUE",
-    orderBy: "created_at DESC, id DESC",
-    pageSize: 20,
-    cursor: request.Cursor  // null for first page
-);
-
-// Response includes next cursor
-return new PagedResult<Product>(
-    Items: page.Items,
-    NextCursor: page.Items.LastOrDefault() is { } last
-        ? new PageCursor(last.CreatedAt, last.Id)
-        : null
-);
+var page = await new DapperKeysetBuilder<Product>(conn, parameters)
+    .Select("id, name, price, created_at")
+    .From("products")
+    .Where("is_active = TRUE")
+    .OrderBy("created_at", SortDirection.Descending)
+    .ThenBy("id", SortDirection.Descending)
+    .UseDialect(DatabaseDialect.PostgreSql)
+    .WithCursorColumns(
+        p => p.CreatedAt.ToString("O", CultureInfo.InvariantCulture),
+        p => p.Id.ToString(CultureInfo.InvariantCulture))
+    .ExecuteAsync(ct);
 ```
+
+And the returned `ICursorPagedList<Product>` exposes `Items`, `NextCursor`, `PreviousCursor`, `HasNextPage`, and `HasPreviousPage`.
 
 ### API contract
 
@@ -153,5 +160,5 @@ Base64 encoding is opaque to clients — they cannot construct arbitrary cursors
 ## References
 
 - Benchmark: [`postgresql-lab/05-pagination/experiments.sql`](https://github.com/ericksonlopezf/postgresql-lab)
-- Implementation: [`dapper-extensions-pg/src/Pagination/PagedQueryExtensions.cs`](https://github.com/ericksonlopezf/dapper-extensions-pg)
+- Implementation: [`dotnet-pagination`](https://github.com/ericksonlopezf/dotnet-pagination) (`EricksonLopez.Pagination.Dapper`, canonical `ADR-056`) and [`dotnet-dapper-extensions`](https://github.com/ericksonlopezf/dotnet-dapper-extensions)
 - "We need tool support for keyset pagination" — Markus Winand (use-the-index-luke.com)

@@ -6,22 +6,22 @@ Thank you for your interest in contributing! This document provides guidelines f
 
 1. **Fork** the repository
 2. **Clone** your fork locally
-3. Create a **feature branch** from `develop`: `git checkout -b feature/your-feature develop`
+3. Create a **feature branch** from `main`: `git checkout -b feature/your-feature main`
 4. Make your changes
 5. **Commit** with a clear message
-6. **Push** to your fork and create a **Pull Request** against `develop`
+6. **Push** to your fork and create a **Pull Request** against `main`
 
 ## Writing Standards
 
 ### ADRs (Architecture Decision Records)
 
-1. Copy [`adrs/ADR-000-template.md`](adrs/ADR-000-template.md) to `adrs/ADR-NNN-short-title.md`
-2. Fill in **Context**, **Decision**, **Consequences**, **Alternatives Considered**
-3. Add a row to the ADR table in `README.md`
-4. **Link to the implementation files** in the relevant repositories
+1. Copy [`adrs/HB-ADR-000-template.md`](adrs/HB-ADR-000-template.md) to `adrs/HB-ADR-NNN-short-title.md` (using the `HB-ADR-NNN` prefix per `ADR-043`)
+2. Fill in **Status**, **Context**, **Decision**, **Alternatives Considered**, and **Consequences**
+3. Update `README.md` and `CHANGELOG.md` (`[Unreleased]`) when adding a new ADR
+4. **Link to the implementation files** in the relevant public repositories (never reference excluded/commercial internal repositories)
 
 **Format requirements:**
-- Status: `Proposed` → `Accepted` → `Deprecated` / `Superseded by ADR-NNN`
+- Status: `Proposed` → `Accepted` → `Deprecated` / `Superseded by HB-ADR-NNN` (or canonical `ADR-NNN`)
 - Date: ISO 8601 (`YYYY-MM-DD`)
 - Every decision must link to the code that implements it
 
@@ -40,8 +40,10 @@ Thank you for your interest in contributing! This document provides guidelines f
 ## Markdown Standards
 
 - All markdown must pass [markdownlint](https://github.com/DavidAnson/markdownlint) (enforced in CI)
-- Use ATX-style headings (`#`, `##`, etc.)
-- One sentence per line for better diffs
+- Write 100% of prose, comments, and code snippets in technical English
+- Use pure ASCII `Erickson Lopez` for author/maintainer identity
+- Use ATX-style headings (`#`, `##`, etc.) with a single top-level `#` H1 per document
+- Validate Mermaid diagrams (`&lt;T&gt;` in flowcharts, `~T~` in class diagrams) and case-sensitive relative links
 - Use fenced code blocks with language identifiers
 
 ## Pull Request Guidelines
@@ -66,4 +68,4 @@ Thank you for your interest in contributing! This document provides guidelines f
 
 ## License
 
-By contributing, you agree that your contributions will be licensed under the [MIT License](LICENSE).
+By contributing, you agree that your contributions will be licensed under the [MIT License](LICENSE), and that you will abide by our [Code of Conduct](CODE_OF_CONDUCT.md). See [SUPPORT.md](SUPPORT.md) for maintainer contact channels.

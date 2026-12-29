@@ -1,154 +1,128 @@
-# Engineering Handbook
+# EricksonLopez Engineering Handbook
 
-[![CI](https://img.shields.io/github/actions/workflow/status/ericksonlopezf/engineering-handbook/ci.yml?branch=main&style=for-the-badge&logo=githubactions&logoColor=white&label=CI)](https://github.com/ericksonlopezf/engineering-handbook/actions)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](LICENSE)
+[![Engineering Handbook v3.1](https://img.shields.io/badge/Handbook-v3.1-blue.svg?style=for-the-badge)](https://github.com/ericksonlopezf/engineering-handbook/blob/main/README.md)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](https://github.com/ericksonlopezf/engineering-handbook/blob/main/LICENSE)
+[![Target: .NET 10 / C# 14](https://img.shields.io/badge/.NET-10.0-purple.svg?style=for-the-badge)](https://dotnet.microsoft.com)
+[![Native AOT](https://img.shields.io/badge/Native%20AOT-Verified-success.svg?style=for-the-badge)](https://github.com/ericksonlopezf/engineering-handbook/blob/main/aot/AOT-GUIDELINES.md)
 
-Architecture decisions, engineering principles, and operational runbooks for the `ericksonlopezf` technical ecosystem.
+The definitive, authoritative engineering specification, architectural laws, and operational standards for the **EricksonLopez Technical Ecosystem** (`EricksonLopez.*`).
 
-> This is not a general textbook. Every document here is grounded in code that exists in the repositories of this ecosystem. ADRs link to the files that implement their decisions. Runbooks were validated against real environments.
-
----
-
-## Repositories in this Ecosystem
-
-| Repository | Language | Role |
-|---|---|---|
-| [`dotnet-shared-kernel`](https://github.com/ericksonlopezf/dotnet-shared-kernel) | C# / .NET 10 | BaseEntity, Result<T>, ValueObject, Specification |
-| [`dapper-extensions-pg`](https://github.com/ericksonlopezf/dapper-extensions-pg) | C# / .NET 10 | Dapper + PostgreSQL: bulk ops, pagination, transactions |
-| [`testing-patterns-dotnet`](https://github.com/ericksonlopezf/testing-patterns-dotnet) | C# / .NET 10 | Unit, integration, mutation, architecture testing patterns |
-| [`dotnet-enterprise-api`](https://github.com/ericksonlopezf/dotnet-enterprise-api) | C# / .NET 10 | Clean Architecture REST API template (consumes the above) |
-| [`angular-enterprise-app`](https://github.com/ericksonlopezf/angular-enterprise-app) | TypeScript / Angular 22 | Enterprise SPA (JWT auth, CRUD, Signals) |
-| [`postgresql-lab`](https://github.com/ericksonlopezf/postgresql-lab) | SQL / PostgreSQL 17 | Performance benchmarks, EXPLAIN ANALYZE experiments |
-| [`engineering-handbook`](https://github.com/ericksonlopezf/engineering-handbook) | Markdown | This document |
+> **RULE = CODE EVIDENCE + ARCHITECTURAL INTENT + RUNTIME BEHAVIOR + TEST EVIDENCE + RATIONALE**  
+> Every rule, constraint, and pattern documented in this handbook is derived directly from forensic inspection of **27 public MIT OSS libraries (`343` Category A packages published on NuGet.org) + `2` unpublished local-only libraries (`345` total packable packages across `29` library repositories)**, verified against **ADR-001 through ADR-064** (`docs/adr/` & `ARCHITECTURAL-DECISIONS.md`) and pedagogical records **HB-ADR-000 through HB-ADR-011** (`adrs/`, namespaced per `ADR-043`).
 
 ---
 
-## Architecture Decision Records (ADRs)
-
-ADRs record **why** a technical decision was made, not just what was decided. Each ADR includes context, decision, consequences, and alternatives rejected.
-
-| ADR | Decision | Status |
-|---|---|---|
-| [ADR-001](adrs/ADR-001-result-over-exceptions.md) | Use `Result<T>` over exceptions for business failures | ✅ Accepted |
-| [ADR-002](adrs/ADR-002-dapper-over-efcore.md) | Use Dapper over Entity Framework Core | ✅ Accepted |
-| [ADR-003](adrs/ADR-003-signals-over-ngrx.md) | Use Angular Signals over NgRx for state management | ✅ Accepted |
-| [ADR-004](adrs/ADR-004-keyset-pagination.md) | Keyset (cursor) pagination over OFFSET | ✅ Accepted |
-| [ADR-005](adrs/ADR-005-fluent-validation-pipeline.md) | FluentValidation in MediatR pipeline + domain invariants | ✅ Accepted |
-
----
-
-## Principles
-
-| Document | Summary |
-|---|---|
-| [Clean Architecture](principles/clean-architecture.md) | Layer diagram, dependency rule, DI wiring, common mistakes |
-| [Testing Strategy](principles/testing-strategy.md) | Unit (NSubstitute) + Integration (Testcontainers) patterns, coverage targets |
-
----
-
-## Patterns
-
-Recurring implementation patterns used across the ecosystem:
-
-| Pattern | Summary |
-|---|---|
-| [Result Pattern](patterns/README.md#result-pattern-error-handling) | `Result<T>` over exceptions for business failures |
-| [UNNEST Bulk Operations](patterns/README.md#unnest-bulk-operations) | 10-30x faster inserts via PostgreSQL UNNEST |
-| [Keyset Cursor Pagination](patterns/README.md#keyset-cursor-pagination) | O(log n) pagination at any depth |
-| [Validation Pipeline](patterns/README.md#validation-pipeline-mediatr-behavior) | FluentValidation + MediatR automatic validation |
-| [Angular Signals](patterns/README.md#angular-signals-state-management) | Signals over NgRx for single-domain SPAs |
-| [Test Doubles Strategy](patterns/README.md#test-doubles-strategy) | Fake > Stub > Mock > Spy decision guide |
-
----
-
-## Glossary
-
-Domain-specific terms used across the ecosystem → [Full Glossary](glossary/README.md)
-
----
-
-## Runbooks
-
-| Runbook | When to use |
-|---|---|
-| [Local Development Setup](runbooks/local-dev-setup.md) | First-time setup of the full stack |
-
----
-
-## Key Architectural Decisions at a Glance
-
-### Error handling
-
-All domain and application operations that can fail for **business reasons** return `Result<T>`. Exceptions are reserved for infrastructure failures. The Minimal API layer maps `Result` to HTTP status codes without `try/catch`:
+## Handbook Navigation Matrix
 
 ```
-Business failure → Result.IsFailure → 422 / 404 / 409 (determined by ErrorType)
-Infrastructure failure → unhandled exception → ExceptionHandler middleware → 500
-```
-
-→ [ADR-001](adrs/ADR-001-result-over-exceptions.md)
-
-### Data access
-
-Dapper with explicit SQL over EF Core. High-throughput writes use PostgreSQL's `UNNEST` array operator for 15x faster bulk inserts. All queries are visible and optimizable.
-
-→ [ADR-002](adrs/ADR-002-dapper-over-efcore.md) · [`dapper-extensions-pg`](https://github.com/ericksonlopezf/dapper-extensions-pg)
-
-### Pagination
-
-Keyset (cursor) pagination is O(log n) at any page depth. OFFSET degrades to 102ms at page 25k on a 500k-row table. Keyset stays at 0.31ms.
-
-→ [ADR-004](adrs/ADR-004-keyset-pagination.md) · [`postgresql-lab/05-pagination`](https://github.com/ericksonlopezf/postgresql-lab)
-
-### Frontend state
-
-Angular 22 Signals (`signal`, `computed`) replace NgRx for single-domain SPAs. Zero additional bundle size. Same memoization semantics as NgRx selectors.
-
-→ [ADR-003](adrs/ADR-003-signals-over-ngrx.md)
-
-### Validation
-
-Two-layer strategy: FluentValidation in MediatR pipeline (input contracts) + domain invariants via Result pattern. Handler never receives invalid input.
-
-→ [ADR-005](adrs/ADR-005-fluent-validation-pipeline.md)
-
----
-
-## Repository Dependency Graph
-
-```
-engineering-handbook  ← documents decisions made in all repos below
-        │
-        ├── dotnet-enterprise-api     ← uses:
-        │       ├── dotnet-shared-kernel    (NuGet)
-        │       └── dapper-extensions-pg   (NuGet)
-        │
-        ├── angular-enterprise-app    ← consumes dotnet-enterprise-api REST API
-        │
-        ├── postgresql-lab            ← benchmarks that informed ADR-002, ADR-004
-        │
-        ├── testing-patterns-dotnet   ← patterns applied in dotnet-enterprise-api tests
-        │
-        ├── dotnet-shared-kernel      ← foundational abstractions
-        └── dapper-extensions-pg      ← PostgreSQL extensions
+engineering-handbook/
+├── README.md                                   # Master Overview & Reading Guide
+├── principles/
+│   ├── ERICKSONLOPEZ-ENGINEERING-PRINCIPLES.md # The 15 Supreme Principles & Core Rules
+│   ├── ENGINEERING-LEVELS.md                   # Levels 0 to 10 Seniority Progression
+│   ├── clean-architecture.md                   # Foundational Clean Architecture Guide
+│   └── testing-strategy.md                     # Unit & Integration Test Targets
+├── architecture/
+│   ├── ARCHITECTURE-RULES.md                   # Verifiable Architectural Constraints
+│   ├── CLEAN-ARCHITECTURE-HANDBOOK.md          # Layer Boundaries & Dependency Flow
+│   └── ARCHITECTURAL-DIAGRAMS.md               # Mermaid Visual Architecture Reference
+├── ddd/
+│   └── DDD-HANDBOOK.md                         # Entities, Aggregates, Value Objects, Strong IDs
+├── domain/
+│   └── DOMAIN-RULEBOOK.md                      # Pure Domain Models & Invariants
+├── application/
+│   └── APPLICATION-RULEBOOK.md                 # CQRS, Struct Mediator, Validation Pipelines
+├── infrastructure/
+│   └── INFRASTRUCTURE-RULEBOOK.md              # Dapper, PostgreSQL, UNNEST Bulk Operations
+├── presentation/
+│   └── PRESENTATION-RULEBOOK.md                # Minimal APIs, Result HTTP Mappings
+├── database/
+│   └── DATABASE-ENGINEERING-HANDBOOK.md        # Relational PostgreSQL 17 Standards
+├── patterns/
+│   └── RESULT-RULEBOOK.md                      # Functional Error Handling (Result<T>)
+├── concurrency/
+│   └── ASYNC-CONCURRENCY-RULEBOOK.md           # Optimistic Concurrency (OCC), Version Tokens
+├── transactions/
+│   └── TRANSACTION-RULEBOOK.md                 # Transaction Boundaries & Savepoint Scopes
+├── outbox/
+│   └── OUTBOX-INBOX-RULEBOOK.md                # Dual-Write Elimination & Deduplication
+├── idempotency/
+│   └── IDEMPOTENCY-RULEBOOK.md                 # SHA-256 Fingerprinting & Lease Acquisition
+├── multitenancy/
+│   └── MULTI-TENANCY-RULEBOOK.md               # PostgreSQL Native Row-Level Security (RLS)
+├── security/
+│   └── SECURITY-ENGINEERING-HANDBOOK.md        # AES-256-GCM, ZeroMemory, Anti-XXE, SSRF
+├── performance/
+│   └── PERFORMANCE-ENGINEERING-HANDBOOK.md     # Zero-Allocation Budgets, ArrayPool, Keyset
+├── aot/
+│   └── AOT-GUIDELINES.md                       # Native AOT, Trimming & Source Generators
+├── testing/
+│   └── TESTING-HANDBOOK.md                     # Roy Osherove Pattern, Stryker Mutations
+├── api-design/
+│   └── API-DESIGN-HANDBOOK.md                  # Public API Design & Semantic Versioning
+├── package-guides/
+│   ├── PACKAGE-SELECTION-RULEBOOK.md           # Package Governance & Anti-Reinvention
+│   └── PACKAGE-INTERACTION-MAP.md              # Composition Topology & Natural Stacks
+├── anti-patterns/
+│   └── ANTI-PATTERNS.md                        # Empirical Anti-Pattern Catalog
+├── code-review/
+│   └── CODE-REVIEW-HANDBOOK.md                 # 10-Point Pull Request Review Standard
+├── release-engineering/
+│   └── RELEASE-ENGINEERING.md                  # Quality Gates & NuGet Publishing
+├── open-source/
+│   └── OPEN-SOURCE-STANDARD.md                 # Repository Layout & Licensing
+├── ai-engineering/
+│   └── AI-ENGINEERING-GUIDELINES.md            # Non-Negotiable Directives for AI Agents
+├── adrs/
+│   └── HB-ADR-000 through HB-ADR-011         # Pedagogical Handbook ADRs (ADR-043 compliant)
+├── evidence/
+│   ├── ECOSYSTEM-MASTER-INVENTORY.md           # 343 Category A / 345 Total Packable Packages
+│   ├── LINE-BY-LINE-COVERAGE.md                # Inspected Production Units across 29 Library Repos + Reference App
+│   └── EVIDENCE-CATALOG.md                     # Traceability: Rule -> File -> Test
+├── rules/
+│   └── engineering-rules.json                  # Machine-Readable Structured Rule Database
+├── standards/
+│   └── DOCUMENTATION-STANDARD.md               # WHAT, WHY, WHEN, HOW, TRADE-OFFS
+└── reports/
+    ├── HANDBOOK-CONTRADICTIONS.md              # Audited Contradictions & Resolutions
+    ├── MISSING-ENGINEERING-STANDARDS.md        # Identified Gaps
+    ├── PROPOSED-STANDARDS.md                   # Forward-Looking Proposals
+    └── FINAL-CERTIFICATION.md                  # The 17 Architectural Certification Answers
 ```
 
 ---
 
-## How to add an ADR
+## The 15 EricksonLopez Principles at a Glance
 
-1. Copy [`adrs/ADR-000-template.md`](adrs/ADR-000-template.md) to `adrs/ADR-NNN-short-title.md`
-2. Fill in Context, Decision, Consequences, Alternatives Considered
-3. Add a row to the ADR table in this README
-4. Link to the implementation files in the relevant repositories
+1. **Correctness over convenience.**
+2. **Explicitness over magic.**
+3. **Composition over monoliths.**
+4. **Compile-time over runtime when practical.**
+5. **Secure defaults over permissive defaults.**
+6. **Predictability over cleverness.**
+7. **Performance without sacrificing clarity.**
+8. **APIs should be easy to discover and hard to misuse.**
+9. **Dependencies should be intentional.**
+10. **Compatibility is a feature.**
+11. **Observability is part of production readiness.**
+12. **Tests are executable contracts.**
+13. **Documentation is part of the API.**
+14. **Every abstraction must justify its existence.**
+15. **Complexity must be paid for deliberately.**
 
-**Format requirements:**
-- Status: `Proposed` → `Accepted` → `Deprecated` / `Superseded by ADR-NNN`
-- Date: ISO 8601 (`YYYY-MM-DD`)
-- Every decision must link to the code that implements it
+---
+
+## How to Read & Use this Handbook
+
+- **For New Developers:** Begin with [Engineering Levels](https://github.com/ericksonlopezf/engineering-handbook/blob/main/principles/ENGINEERING-LEVELS.md), then study [The Result Pattern](https://github.com/ericksonlopezf/engineering-handbook/blob/main/patterns/RESULT-RULEBOOK.md) and [Clean Architecture](https://github.com/ericksonlopezf/engineering-handbook/blob/main/architecture/CLEAN-ARCHITECTURE-HANDBOOK.md).
+- **For Pull Request Reviewers:** Follow the checklist in [Code Review Handbook](https://github.com/ericksonlopezf/engineering-handbook/blob/main/code-review/CODE-REVIEW-HANDBOOK.md) and verify against [Anti-Patterns](https://github.com/ericksonlopezf/engineering-handbook/blob/main/anti-patterns/ANTI-PATTERNS.md).
+- **For AI Coding Agents:** Strictly adhere to [AI Engineering Guidelines](https://github.com/ericksonlopezf/engineering-handbook/blob/main/ai-engineering/AI-ENGINEERING-GUIDELINES.md) and consume [Machine-Readable Rules](https://github.com/ericksonlopezf/engineering-handbook/blob/main/rules/engineering-rules.json).
+- **For Security & Compliance Auditors:** Review [Security Engineering](https://github.com/ericksonlopezf/engineering-handbook/blob/main/security/SECURITY-ENGINEERING-HANDBOOK.md) and [Multi-Tenancy RLS](https://github.com/ericksonlopezf/engineering-handbook/blob/main/multitenancy/MULTI-TENANCY-RULEBOOK.md).
+- **For Performance Engineers:** Check [Performance Engineering](https://github.com/ericksonlopezf/engineering-handbook/blob/main/performance/PERFORMANCE-ENGINEERING-HANDBOOK.md) and [Native AOT Guidelines](https://github.com/ericksonlopezf/engineering-handbook/blob/main/aot/AOT-GUIDELINES.md).
+- **For Governance & Support:** See [Contributing](https://github.com/ericksonlopezf/engineering-handbook/blob/main/CONTRIBUTING.md), [Code of Conduct](https://github.com/ericksonlopezf/engineering-handbook/blob/main/CODE_OF_CONDUCT.md), [Security Policy](https://github.com/ericksonlopezf/engineering-handbook/blob/main/SECURITY.md), and [Support](https://github.com/ericksonlopezf/engineering-handbook/blob/main/SUPPORT.md).
 
 ---
 
 ## License
 
-MIT © [Erickson López](https://github.com/ericksonlopezf)
+MIT © [Erickson Lopez](https://github.com/ericksonlopezf)

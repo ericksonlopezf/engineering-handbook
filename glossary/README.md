@@ -16,9 +16,9 @@ A cluster of domain objects treated as a single unit for data changes. Only the 
 
 ### Bulk Insert (UNNEST)
 
-PostgreSQL-native strategy for inserting multiple rows in a single round-trip using typed arrays passed to the `UNNEST()` function. 10-30x faster than row-by-row inserts. Implemented in [`dapper-extensions-pg`](https://github.com/ericksonlopezf/dapper-extensions-pg).
+PostgreSQL-native strategy for inserting multiple rows in a single round-trip using typed arrays passed to the `UNNEST()` function. 10-30x faster than row-by-row inserts. Implemented in [`dotnet-dapper-extensions`](https://github.com/ericksonlopezf/dotnet-dapper-extensions) (`EricksonLopez.DapperExtensions.PostgreSql`).
 
-→ [ADR-002](../adrs/ADR-002-dapper-over-efcore.md) · [Lab 03](https://github.com/ericksonlopezf/postgresql-lab/tree/main/03-bulk-operations)
+→ [HB-ADR-002](../adrs/HB-ADR-002-dapper-over-efcore.md) · [Lab 03](https://github.com/ericksonlopezf/postgresql-lab/tree/main/03-bulk-operations)
 
 ---
 
@@ -32,7 +32,7 @@ Architectural pattern where dependencies point inward: `Domain ← Application �
 
 ### CQRS (Command Query Responsibility Segregation)
 
-Pattern that separates read (Query) and write (Command) operations into distinct models. Implemented via MediatR 12 in [`dotnet-enterprise-api`](https://github.com/ericksonlopezf/dotnet-enterprise-api).
+Pattern that separates read (Query) and write (Command) operations into distinct models. Implemented via `EricksonLopez.Mediator` in [`dotnet-enterprise-api`](https://github.com/ericksonlopezf/dotnet-enterprise-api).
 
 ### Correlation ID
 
@@ -44,7 +44,7 @@ A unique identifier propagated through all log entries for a single HTTP request
 
 ### Domain Event
 
-An event that signifies something important happened in the domain. Raised via `Entity<TId>.RaiseDomainEvent()` and dispatched after persistence. Defined by `IDomainEvent` in [`dotnet-shared-kernel`](https://github.com/ericksonlopezf/dotnet-shared-kernel).
+An event that signifies something important happened in the domain. Raised via `AggregateRoot<TId>.RaiseDomainEvent()` in [`dotnet-shared-kernel`](https://github.com/ericksonlopezf/dotnet-shared-kernel) and defined by `IDomainEvent` in [`dotnet-events`](https://github.com/ericksonlopezf/dotnet-events).
 
 ---
 
@@ -62,7 +62,7 @@ A domain object with a unique identity (`Id`) that persists through its lifecycl
 
 Pagination strategy using `WHERE (col, id) < ($cursor_col, $cursor_id)` instead of `OFFSET`. O(log n) at any page depth vs O(n) for OFFSET. Benchmarked in [`postgresql-lab/05-pagination`](https://github.com/ericksonlopezf/postgresql-lab/tree/main/05-pagination).
 
-→ [ADR-004](../adrs/ADR-004-keyset-pagination.md)
+→ [HB-ADR-004](../adrs/HB-ADR-004-keyset-pagination.md)
 
 ---
 
@@ -70,13 +70,13 @@ Pagination strategy using `WHERE (col, id) < ($cursor_col, $cursor_id)` instead 
 
 ### PagedList\<T\>
 
-Immutable paginated result container with metadata (`TotalCount`, `TotalPages`, `HasNextPage`, `HasPreviousPage`). Supports `Map()` projection without losing metadata. Provided by [`dotnet-shared-kernel`](https://github.com/ericksonlopezf/dotnet-shared-kernel).
+Immutable paginated result container with metadata (`TotalCount`, `TotalPages`, `HasNextPage`, `HasPreviousPage`). Supports `Map()` projection without losing metadata. Provided by [`dotnet-pagination`](https://github.com/ericksonlopezf/dotnet-pagination).
 
 ### Pipeline Behavior
 
-MediatR middleware that intercepts every request before it reaches the handler. Used for cross-cutting concerns like validation (`ValidationBehavior` in [`dotnet-enterprise-api`](https://github.com/ericksonlopezf/dotnet-enterprise-api)).
+`EricksonLopez.Mediator` middleware (`IPipelineBehavior<TRequest, TResponse>`) that intercepts every request before it reaches the handler. Used for cross-cutting concerns like validation (`ValidationPipelineBehavior` via `EricksonLopez.Validation` / `EricksonLopez.Mediator.FluentValidation`).
 
-→ [ADR-005](../adrs/ADR-005-fluent-validation-pipeline.md)
+→ [HB-ADR-005](../adrs/HB-ADR-005-fluent-validation-pipeline.md)
 
 ---
 
@@ -84,9 +84,9 @@ MediatR middleware that intercepts every request before it reaches the handler. 
 
 ### Result Pattern
 
-Error handling approach that returns `Result<T>` instead of throwing exceptions for business failures. Enables explicit error propagation without `try/catch`. Supports `Map()` and `Bind()` for monadic chaining. Provided by [`dotnet-shared-kernel`](https://github.com/ericksonlopezf/dotnet-shared-kernel).
+Error handling approach that returns `Result<T>` instead of throwing exceptions for business failures. Enables explicit error propagation without `try/catch`. Supports `Map()` and `Bind()` for monadic chaining. Provided by [`dotnet-result`](https://github.com/ericksonlopezf/dotnet-result).
 
-→ [ADR-001](../adrs/ADR-001-result-over-exceptions.md)
+→ [HB-ADR-001](../adrs/HB-ADR-001-result-over-exceptions.md)
 
 ---
 
@@ -96,11 +96,11 @@ Error handling approach that returns `Result<T>` instead of throwing exceptions 
 
 Angular's built-in reactive primitive (`signal()`, `computed()`) that replaces NgRx for state management in single-domain SPAs. Zero additional bundle size. Used in [`angular-enterprise-app`](https://github.com/ericksonlopezf/angular-enterprise-app).
 
-→ [ADR-003](../adrs/ADR-003-signals-over-ngrx.md)
+→ [HB-ADR-003](../adrs/HB-ADR-003-signals-over-ngrx.md)
 
 ### Specification Pattern
 
-Encapsulates a business rule as an `Expression<Func<T, bool>>` that can be composed with `&`, `|`, `!` operators. Supports both in-memory evaluation and LINQ-to-SQL. Provided by [`dotnet-shared-kernel`](https://github.com/ericksonlopezf/dotnet-shared-kernel).
+Encapsulates a business rule as a strongly-typed specification that can be composed with `&`, `|`, `!` operators. Supports both in-memory evaluation and SQL/Dapper translation. Provided by [`dotnet-specification`](https://github.com/ericksonlopezf/dotnet-specification).
 
 ---
 
@@ -108,10 +108,10 @@ Encapsulates a business rule as an `Expression<Func<T, bool>>` that can be compo
 
 ### Value Object
 
-A domain object without identity — defined entirely by its attributes. Two value objects are equal if all their properties are equal (structural equality). Base class `ValueObject` provided by [`dotnet-shared-kernel`](https://github.com/ericksonlopezf/dotnet-shared-kernel). Example: `Money` in [`testing-patterns-dotnet`](https://github.com/ericksonlopezf/testing-patterns-dotnet).
+A domain object without identity — defined entirely by its attributes. Two value objects are equal if all their properties are equal (structural equality). Base class `ValueObject` provided by [`dotnet-value-objects`](https://github.com/ericksonlopezf/dotnet-value-objects). Example: `Money` in [`testing-patterns-dotnet`](https://github.com/ericksonlopezf/testing-patterns-dotnet).
 
-### ValidationBehavior
+### ValidationPipelineBehavior
 
-MediatR pipeline behavior that runs FluentValidation validators before every command handler. If validation fails, the handler is never invoked and a `422 Unprocessable Entity` is returned. Implemented in [`dotnet-enterprise-api`](https://github.com/ericksonlopezf/dotnet-enterprise-api).
+`EricksonLopez.Mediator` pipeline behavior (`EricksonLopez.Validation` / `EricksonLopez.Mediator.FluentValidation`) that validates requests before every command handler and maps failures directly to `Result` (`422 Unprocessable Entity`) without control-flow exceptions.
 
-→ [ADR-005](../adrs/ADR-005-fluent-validation-pipeline.md)
+→ [HB-ADR-005](../adrs/HB-ADR-005-fluent-validation-pipeline.md)

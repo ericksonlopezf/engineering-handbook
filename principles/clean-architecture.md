@@ -49,7 +49,7 @@ dotnet-enterprise-api/src/EnterpriseApi.Domain/
 
 ### Application Layer
 
-**Contains:** MediatR commands, queries, validators, pipeline behaviors, and **interfaces** (`IProductRepository`, `IUnitOfWork`, `ICurrentUser`).
+**Contains:** `EricksonLopez.Mediator` commands, queries, validators (`EricksonLopez.Validation` / FluentValidation), pipeline behaviors, and **interfaces** (`IProductRepository`, `IJwtTokenService`, `ICurrentUser`).
 
 **Does NOT contain:** EF Core, Dapper, HttpClient, or any I/O.
 
@@ -58,13 +58,19 @@ The Application layer defines **what** the infrastructure must do (the interface
 ```
 EnterpriseApi.Application/
 ├── Common/
-│   ├── Behaviors/ValidationBehavior.cs
-│   └── Interfaces/          ← contracts that Infrastructure implements
-│       ├── IProductRepository.cs
-│       └── IUnitOfWork.cs
+│   └── Interfaces/                    ← contracts that Infrastructure implements
+│       ├── ICurrentUser.cs
+│       ├── IJwtTokenService.cs
+│       └── IProductRepository.cs
 └── Products/
-    ├── Commands/ProductCommands.cs   ← Command + Validator + Handler
-    └── Queries/ProductQueries.cs    ← Query + Handler
+    ├── Commands/                      ← one top-level type per .cs file (Count == 1)
+    │   ├── CreateProductCommand.cs
+    │   ├── CreateProductValidator.cs
+    │   └── CreateProductHandler.cs
+    └── Queries/
+        ├── GetProductByIdQuery.cs
+        ├── GetProductByIdHandler.cs
+        └── ProductDto.cs
 ```
 
 ### Infrastructure Layer
@@ -84,7 +90,7 @@ public interface IProductRepository
 // Infrastructure layer (implementation — Application doesn't know this exists)
 public sealed class ProductRepository : IProductRepository
 {
-    // uses Dapper, NpgsqlConnection, dapper-extensions-pg
+    // uses Dapper, NpgsqlConnection, EricksonLopez.DapperExtensions.PostgreSql
 }
 ```
 
@@ -101,7 +107,7 @@ public sealed class ProductRepository : IProductRepository
 ```csharp
 // Program.cs
 builder.Services
-    .AddApplication()      // MediatR, FluentValidation, behaviors
+    .AddApplication()      // EricksonLopez.Mediator, EricksonLopez.Validation, behaviors
     .AddInfrastructure(config) // Dapper, repositories, JWT
     .AddAuth(config)       // JWT Bearer
     .AddSerilog(config);   // structured logging

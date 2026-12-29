@@ -1,8 +1,16 @@
-# ADR-000: Template
+# HB-ADR-000: Template
+
+> **Namespace Note (ADR-043)**: This is an Engineering Handbook pedagogical record (HB-ADR-000). For canonical binding ecosystem Architecture Decision Records (ADR-001–ADR-044 in `docs/adr/` and ADR-045–ADR-064 in `ARCHITECTURAL-DECISIONS.md`), see [docs/adr/](../../docs/adr/).
+
+## Status
+Accepted
+
+## Date
+2026-09-04
 
 | Field | Value |
 |---|---|
-| **Status** | Proposed / Accepted / Deprecated / Superseded by ADR-NNN |
+| **Status** | Proposed / Accepted / Deprecated / Superseded by HB-ADR-NNN (or canonical ADR-NNN) |
 | **Date** | YYYY-MM-DD |
 | **Deciders** | Name(s) |
 | **Repos** | List affected repositories |

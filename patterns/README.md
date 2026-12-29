@@ -16,10 +16,10 @@ Infrastructure failure → unhandled exception → ExceptionHandler middleware �
 ```
 
 **Implementation:**
-- [`dotnet-shared-kernel`](https://github.com/ericksonlopezf/dotnet-shared-kernel) — `Result<T>`, `Error`, `ErrorType`
+- [`dotnet-result`](https://github.com/ericksonlopezf/dotnet-result) — `Result`, `Result<T>`, `Error`, `ErrorType`
 - [`dotnet-enterprise-api`](https://github.com/ericksonlopezf/dotnet-enterprise-api) — Domain methods + Minimal API error mapping
 
-→ [ADR-001](../adrs/ADR-001-result-over-exceptions.md)
+→ [HB-ADR-001](../adrs/HB-ADR-001-result-over-exceptions.md)
 
 ---
 
@@ -41,10 +41,10 @@ SELECT * FROM UNNEST(@Ids, @Names, @Prices)
 | 10,000 | ~1,300ms | ~45ms | 29x |
 
 **Implementation:**
-- [`dapper-extensions-pg`](https://github.com/ericksonlopezf/dapper-extensions-pg) — `BulkParameters<T>`, `BulkInsertAsync`, `BulkUpsertAsync`
+- [`dotnet-dapper-extensions`](https://github.com/ericksonlopezf/dotnet-dapper-extensions) (`EricksonLopez.DapperExtensions.PostgreSql`) — `BulkInsertAsync`, `BulkUpsertAsync` via `UNNEST`
 - [`postgresql-lab/03-bulk-operations`](https://github.com/ericksonlopezf/postgresql-lab/tree/main/03-bulk-operations) — Benchmarks
 
-→ [ADR-002](../adrs/ADR-002-dapper-over-efcore.md)
+→ [HB-ADR-002](../adrs/HB-ADR-002-dapper-over-efcore.md)
 
 ---
 
@@ -69,32 +69,33 @@ LIMIT 20;
 
 **Implementation:**
 - [`postgresql-lab/05-pagination`](https://github.com/ericksonlopezf/postgresql-lab/tree/main/05-pagination) — Benchmarks
-- [`dapper-extensions-pg`](https://github.com/ericksonlopezf/dapper-extensions-pg) — `QueryPagedAsync`
+- [`dotnet-pagination`](https://github.com/ericksonlopezf/dotnet-pagination) (`EricksonLopez.Pagination.Dapper`, canonical `ADR-056`) — `DapperKeysetBuilder<T>`, `CursorSqlBuilder`
 
-→ [ADR-004](../adrs/ADR-004-keyset-pagination.md)
+→ [HB-ADR-004](../adrs/HB-ADR-004-keyset-pagination.md)
 
 ---
 
-## Validation Pipeline (MediatR Behavior)
+## Validation Pipeline (`EricksonLopez.Mediator` + `EricksonLopez.Validation`)
 
 **Problem:** Validators scattered across controllers/handlers. Easy to forget validation. Handlers process invalid data.
 
-**Solution:** `IPipelineBehavior<TRequest, TResponse>` runs FluentValidation automatically before every handler. Handler never receives invalid input.
+**Solution:** `IPipelineBehavior<TRequest, TResponse>` (`EricksonLopez.Mediator.FluentValidation` / `EricksonLopez.Validation`, canonical `ADR-048`) runs automatically before every handler and returns a typed `Result` failure via `IValidationFailureFactory<TResponse>` without reflection or exceptions.
 
 ```
-Request → ValidationBehavior → Handler → Response
+Request → ValidationPipelineBehavior → Handler → Response
               ↓ (if invalid)
-          ValidationException → 422 Unprocessable Entity
+          Result.Failure(Error.Validation(...)) → 422 Unprocessable Entity
 ```
 
 **Two layers:**
-1. **FluentValidation** — input contract validation (string length, required fields)
+1. **Application Validation (`EricksonLopez.Validation` / FluentValidation)** — input contract validation (string length, required fields)
 2. **Domain invariants** — business rule validation (via Result pattern)
 
 **Implementation:**
-- [`dotnet-enterprise-api`](https://github.com/ericksonlopezf/dotnet-enterprise-api) — `ValidationBehavior`, `AbstractValidator<T>` per command
+- [`dotnet-mediator`](https://github.com/ericksonlopezf/dotnet-mediator) — `EricksonLopez.Validation`, `ValidationPipelineBehavior`
+- [`dotnet-enterprise-api`](https://github.com/ericksonlopezf/dotnet-enterprise-api) — Validator and handler composition
 
-→ [ADR-005](../adrs/ADR-005-fluent-validation-pipeline.md)
+→ [HB-ADR-005](../adrs/HB-ADR-005-fluent-validation-pipeline.md)
 
 ---
 
@@ -117,7 +118,7 @@ readonly isAdmin = computed(() => this._user()?.roles.includes('Admin') ?? false
 **Implementation:**
 - [`angular-enterprise-app`](https://github.com/ericksonlopezf/angular-enterprise-app) — `AuthService`, `ProductService`, `ToastService`
 
-→ [ADR-003](../adrs/ADR-003-signals-over-ngrx.md)
+→ [HB-ADR-003](../adrs/HB-ADR-003-signals-over-ngrx.md)
 
 ---
 

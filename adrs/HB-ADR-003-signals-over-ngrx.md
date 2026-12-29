@@ -1,10 +1,18 @@
-# ADR-003: Angular Signals over NgRx for State Management
+# HB-ADR-003: Angular Signals over NgRx for State Management
+
+> **Namespace Note (ADR-043)**: This is an Engineering Handbook pedagogical record (HB-ADR-003). For canonical binding ecosystem Architecture Decision Records (ADR-001–ADR-044 in `docs/adr/` and ADR-045–ADR-064 in `ARCHITECTURAL-DECISIONS.md`), see [docs/adr/](../../docs/adr/).
+
+## Status
+Accepted
+
+## Date
+2026-07-15
 
 | Field | Value |
 |---|---|
 | **Status** | Accepted |
 | **Date** | 2026-07-15 |
-| **Deciders** | Erickson López |
+| **Deciders** | Erickson Lopez |
 | **Repos** | `angular-enterprise-app` |
 
 ---

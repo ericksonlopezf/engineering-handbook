@@ -23,8 +23,9 @@ This runbook gets the full `dotnet-enterprise-api` + `angular-enterprise-app` + 
 # Clone all repos into a common parent directory
 mkdir myGithub && cd myGithub
 
+git clone https://github.com/ericksonlopezf/dotnet-result
 git clone https://github.com/ericksonlopezf/dotnet-shared-kernel
-git clone https://github.com/ericksonlopezf/dapper-extensions-pg
+git clone https://github.com/ericksonlopezf/dotnet-dapper-extensions
 git clone https://github.com/ericksonlopezf/dotnet-enterprise-api
 git clone https://github.com/ericksonlopezf/angular-enterprise-app
 git clone https://github.com/ericksonlopezf/postgresql-lab
@@ -93,12 +94,16 @@ Create `src/EnterpriseApi.Api/appsettings.Development.json`:
 The Enterprise API depends on local NuGet packages. Pack them first:
 
 ```bash
-# Pack shared-kernel
+# Pack dotnet-result
+cd ../dotnet-result
+dotnet pack --configuration Release -o ./nupkg
+
+# Pack dotnet-shared-kernel
 cd ../dotnet-shared-kernel
 dotnet pack --configuration Release -o ./nupkg
 
-# Pack dapper-extensions-pg
-cd ../dapper-extensions-pg
+# Pack dotnet-dapper-extensions
+cd ../dotnet-dapper-extensions
 dotnet pack --configuration Release -o ./nupkg
 
 # Restore enterprise-api (it looks for packages in local folders)
@@ -109,8 +114,7 @@ dotnet build
 
 > If packages are not found, configure a local NuGet source:
 > ```bash
-> dotnet nuget add source ~/myGithub/dotnet-shared-kernel/nupkg --name local-shared-kernel
-> dotnet nuget add source ~/myGithub/dapper-extensions-pg/nupkg --name local-dapper
+> dotnet nuget add source ~/myGithub/dotnet-dapper-extensions/nupkg --name local-dapper
 > ```
 
 ---
@@ -171,8 +175,8 @@ dotnet test tests/EnterpriseApi.Tests.Unit
 # Integration tests (requires Docker — Testcontainers spins up PostgreSQL)
 dotnet test tests/EnterpriseApi.Tests.Integration
 
-# dapper-extensions-pg tests
-cd ../dapper-extensions-pg
+# dotnet-dapper-extensions tests
+cd ../dotnet-dapper-extensions
 dotnet test
 ```
 

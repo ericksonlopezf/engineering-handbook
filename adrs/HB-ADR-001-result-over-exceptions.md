@@ -1,11 +1,19 @@
-# ADR-001: Result Pattern over Exceptions for Business Failures
+# HB-ADR-001: Result Pattern over Exceptions for Business Failures
+
+> **Namespace Note (ADR-043)**: This is an Engineering Handbook pedagogical record (HB-ADR-001). For canonical binding ecosystem Architecture Decision Records (ADR-001–ADR-044 in `docs/adr/` and ADR-045–ADR-064 in `ARCHITECTURAL-DECISIONS.md`), see [docs/adr/](../../docs/adr/).
+
+## Status
+Accepted
+
+## Date
+2026-07-15
 
 | Field | Value |
 |---|---|
 | **Status** | Accepted |
 | **Date** | 2026-07-15 |
-| **Deciders** | Erickson López |
-| **Repos** | `dotnet-shared-kernel`, `dotnet-enterprise-api` |
+| **Deciders** | Erickson Lopez |
+| **Repos** | `dotnet-result`, `dotnet-enterprise-api` |
 
 ---
 
@@ -38,7 +46,7 @@ The question: **should we use exceptions or a return value to communicate busine
 
 ## Decision
 
-Use a **`Result<T>` and `Result` return type** from `dotnet-shared-kernel` for all domain and application layer operations that can fail for business reasons.
+Use a **`Result<T>` and `Result` return type** from `EricksonLopez.Result` (`dotnet-result`) for all domain and application layer operations that can fail for business reasons.
 
 Exceptions remain appropriate for **unexpected technical failures** (network errors, infrastructure bugs, null reference).
 
@@ -121,7 +129,7 @@ result.Error.Code.Should().Be("Product.NameRequired");
 
 ### Metrics from this ecosystem
 
-- `ValidationBehavior` (MediatR pipeline) triggers FluentValidation BEFORE handlers
+- `ValidationPipelineBehavior` (`EricksonLopez.Mediator` + `EricksonLopez.Mediator.FluentValidation` / `EricksonLopez.Validation`) triggers validation BEFORE handlers
 - Domain validation in aggregate roots catches business rule violations
 - 0 business-rule `catch` blocks in the entire `dotnet-enterprise-api` codebase
 
@@ -140,6 +148,6 @@ result.Error.Code.Should().Be("Product.NameRequired");
 
 ## References
 
-- Implementation: [`dotnet-shared-kernel/src/SharedKernel/Result.cs`](https://github.com/ericksonlopezf/dotnet-shared-kernel)
-- Usage: [`dotnet-enterprise-api/src/EnterpriseApi.Application/Products/Commands/ProductCommands.cs`](https://github.com/ericksonlopezf/dotnet-enterprise-api)
+- Implementation: [`dotnet-result/src/EricksonLopez.Result/Result.cs`](https://github.com/ericksonlopezf/dotnet-result)
+- Usage: [`dotnet-enterprise-api/src/EnterpriseApi.Application/Products/Commands/CreateProductHandler.cs`](https://github.com/ericksonlopezf/dotnet-enterprise-api)
 - Vladimir Khorikov, "Functional Error Handling in C#" — the inspiration

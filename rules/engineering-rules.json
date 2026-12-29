@@ -1,0 +1,287 @@
+[
+  {
+    "id": "EL-CORE-001",
+    "title": "Explicit Imports Mandatory",
+    "classification": "MANDATORY",
+    "scope": [
+      "All Projects"
+    ],
+    "rule": "Implicit usings are strictly prohibited. Every compilation unit must explicitly declare its imports.",
+    "evidence": [
+      "Directory.Build.props:L18"
+    ],
+    "validation": [
+      "MSBuild <ImplicitUsings>disable</ImplicitUsings>"
+    ],
+    "relatedPackages": [
+      "All"
+    ],
+    "exceptions": []
+  },
+  {
+    "id": "EL-CORE-002",
+    "title": "Strong-Name Signing Mandatory",
+    "classification": "MANDATORY",
+    "scope": [
+      "Shipping Production Assemblies"
+    ],
+    "rule": "All production assemblies must be cryptographically strong-name signed using EricksonLopez.snk (or preserved family .snk keys).",
+    "evidence": [
+      "Directory.Build.props",
+      "EricksonLopez.snk"
+    ],
+    "validation": [
+      "CI sn.exe verification",
+      "verify-compliance.ps1 strong-name and .snk checks"
+    ],
+    "relatedPackages": [
+      "All"
+    ],
+    "exceptions": [
+      "CLI entry points"
+    ]
+  },
+  {
+    "id": "EL-CORE-003",
+    "title": "ASCII Company and Author Identity",
+    "classification": "MANDATORY",
+    "scope": [
+      "All Projects"
+    ],
+    "rule": "Author and Company metadata must strictly read 'Erickson Lopez' in pure ASCII.",
+    "evidence": [
+      "Directory.Build.props:L7-L9"
+    ],
+    "validation": [
+      "CI regex scan on csproj"
+    ],
+    "relatedPackages": [
+      "All"
+    ],
+    "exceptions": []
+  },
+  {
+    "id": "EL-CORE-004",
+    "title": "Roy Osherove Test Naming Standard",
+    "classification": "MANDATORY",
+    "scope": [
+      "All Test Projects"
+    ],
+    "rule": "Test methods must adopt Method_Scenario_Result pattern. CA1707 and IDE1006 are suppressed in test projects.",
+    "evidence": [
+      "Directory.Build.props:L51-L54",
+      "All test suites"
+    ],
+    "validation": [
+      ".editorconfig",
+      "scripts/verify-compliance.ps1"
+    ],
+    "relatedPackages": [
+      "EricksonLopez.Result.Testing"
+    ],
+    "exceptions": []
+  },
+  {
+    "id": "EL-ARCH-001",
+    "title": "Domain Entity Leakage Prohibited",
+    "classification": "MANDATORY",
+    "scope": [
+      "Presentation / API"
+    ],
+    "rule": "Domain entities and aggregates must never be returned directly from API endpoints.",
+    "evidence": [
+      "dotnet-enterprise-api"
+    ],
+    "validation": [
+      "BCL System.Reflection architecture tests"
+    ],
+    "relatedPackages": [
+      "EricksonLopez.Mapper"
+    ],
+    "exceptions": []
+  },
+  {
+    "id": "EL-ARCH-002",
+    "title": "Domain Dependencies Strictly Isolated",
+    "classification": "MANDATORY",
+    "scope": [
+      "Domain Projects"
+    ],
+    "rule": "Domain projects must never reference Infrastructure, Presentation, or Database packages.",
+    "evidence": [
+      "dotnet-shared-kernel/src/EricksonLopez.SharedKernel"
+    ],
+    "validation": [
+      "BCL System.Reflection"
+    ],
+    "relatedPackages": [
+      "EricksonLopez.SharedKernel",
+      "EricksonLopez.DomainPrimitives"
+    ],
+    "exceptions": []
+  },
+  {
+    "id": "EL-ARCH-003",
+    "title": "One Aggregate Root per Transaction",
+    "classification": "STRONGLY RECOMMENDED",
+    "scope": [
+      "Application Command Handlers"
+    ],
+    "rule": "A command handler transaction must mutate at most one aggregate root.",
+    "evidence": [
+      "HB-ADR-001"
+    ],
+    "validation": [
+      "Architecture tests"
+    ],
+    "relatedPackages": [
+      "EricksonLopez.Transaction",
+      "EricksonLopez.Mediator"
+    ],
+    "exceptions": [
+      "Bulk saga compensating rollbacks"
+    ]
+  },
+  {
+    "id": "EL-RES-001",
+    "title": "Exceptions Banned for Control Flow",
+    "classification": "MANDATORY",
+    "scope": [
+      "Domain and Application Logic"
+    ],
+    "rule": "Business errors must be modeled as Result or Result<T>. Throwing exceptions for business failure is banned.",
+    "evidence": [
+      "dotnet-result/src/EricksonLopez.Result/Result.cs"
+    ],
+    "validation": [
+      "Roslyn Analyzer RESULT003 / RESULT012 / RESULT014"
+    ],
+    "relatedPackages": [
+      "EricksonLopez.Result",
+      "EricksonLopez.Result.Generic"
+    ],
+    "exceptions": [
+      "Fatal unrecoverable infrastructure crashes"
+    ]
+  },
+  {
+    "id": "EL-INFRA-001",
+    "title": "PostgreSQL UNNEST Mandatory for Bulk Operations",
+    "classification": "MANDATORY",
+    "scope": [
+      "Repositories and Batch Persistence"
+    ],
+    "rule": "Batch operations exceeding 5 records must use PostgreSQL UNNEST array operations.",
+    "evidence": [
+      "dotnet-dapper-extensions/src/EricksonLopez.DapperExtensions.PostgreSql"
+    ],
+    "validation": [
+      "Code review, performance regression benchmarks"
+    ],
+    "relatedPackages": [
+      "EricksonLopez.DapperExtensions.PostgreSql"
+    ],
+    "exceptions": []
+  },
+  {
+    "id": "EL-TENANT-001",
+    "title": "SET LOCAL app.current_tenant_id Mandatory",
+    "classification": "MANDATORY",
+    "scope": [
+      "Dapper Connection Interceptors"
+    ],
+    "rule": "Connections in multi-tenant contexts must inject tenant ID via SET LOCAL with is_local=true.",
+    "evidence": [
+      "dotnet-multitenancy/src/EricksonLopez.MultiTenancy.Dapper"
+    ],
+    "validation": [
+      "Integration test with tenant switching"
+    ],
+    "relatedPackages": [
+      "EricksonLopez.MultiTenancy.Dapper"
+    ],
+    "exceptions": []
+  },
+  {
+    "id": "EL-SEC-001",
+    "title": "AES-256-GCM and ZeroMemory",
+    "classification": "MANDATORY",
+    "scope": [
+      "Security and Cryptography"
+    ],
+    "rule": "Symmetric encryption must use AES-256-GCM. Sensitive plaintext and keys must be wiped with ZeroMemory.",
+    "evidence": [
+      "dotnet-security/src/EricksonLopez.Security.Cryptography"
+    ],
+    "validation": [
+      "Unit test memory verification"
+    ],
+    "relatedPackages": [
+      "EricksonLopez.Security.Cryptography"
+    ],
+    "exceptions": []
+  },
+  {
+    "id": "EL-CORE-005",
+    "title": "Single Top-Level Type Per File and Compiler Pinning",
+    "classification": "MANDATORY",
+    "scope": [
+      "All src/ C# Compilation Units"
+    ],
+    "rule": "Every .cs file under src/ must declare strictly one (Count == 1) top-level type matching its filename, zero [Obsolete] attributes, TargetFramework=net10.0 (netstandard2.0 exclusively for Roslyn Analyzer/Generator projects), LangVersion=14.0, AnalysisLevel=10.0-recommended, and global.json pinned to SDK 10.0.100 (rollForward=latestFeature, allowPrerelease=false).",
+    "evidence": [
+      "global.json",
+      "Directory.Build.props",
+      "scripts/verify-compliance.ps1"
+    ],
+    "validation": [
+      "verify-compliance.ps1 Count == 1 AST and MSBuild/SDK pinning checks"
+    ],
+    "relatedPackages": [
+      "All"
+    ],
+    "exceptions": []
+  },
+  {
+    "id": "EL-SEC-002",
+    "title": "Strict Anti-XXE by Default",
+    "classification": "MANDATORY",
+    "scope": [
+      "All XML Readers"
+    ],
+    "rule": "DtdProcessing must be set to Prohibit and XmlResolver must be null.",
+    "evidence": [
+      "dotnet-xml/src/EricksonLopez.Xml.Validation"
+    ],
+    "validation": [
+      "XXE attack simulation tests"
+    ],
+    "relatedPackages": [
+      "EricksonLopez.Xml.Validation"
+    ],
+    "exceptions": []
+  },
+  {
+    "id": "EL-TEST-002",
+    "title": "Stryker.NET Mutation Testing Quality Gate (ADR-064)",
+    "classification": "MANDATORY",
+    "scope": [
+      "All Category A and B Library Repositories (Tiers T0-T5)"
+    ],
+    "rule": "Every executable src/ project must maintain a 1:1 Stryker profile enforcing thresholds.break >= 95 (high=100, low=98, break=95), concurrency <= 2, zero ignore-mutations, safe ignore-methods only, and 4-point CI/tooling registration.",
+    "evidence": [
+      "ARCHITECTURAL-DECISIONS.md#ADR-064",
+      "scripts/verify-compliance.ps1"
+    ],
+    "validation": [
+      "verify-compliance.ps1 [10/11] Stryker parity and threshold checks",
+      "scripts/verify-mutation-gate.js"
+    ],
+    "relatedPackages": [
+      "All"
+    ],
+    "exceptions": [
+      "Pure-contract projects (ExcludeFromStryker=true or zero executable logic)"
+    ]
+  }
+]
