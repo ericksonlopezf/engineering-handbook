@@ -1,6 +1,6 @@
 # HB-ADR-001: Result Pattern over Exceptions for Business Failures
 
-> **Namespace Note (ADR-043)**: This is an Engineering Handbook pedagogical record (HB-ADR-001). For canonical binding ecosystem Architecture Decision Records (ADR-001–ADR-044 in `docs/adr/` and ADR-045–ADR-064 in `ARCHITECTURAL-DECISIONS.md`), see [docs/adr/](../../docs/adr/).
+> **Namespace Note (ADR-043)**: This is an Engineering Handbook pedagogical record (HB-ADR-001). For canonical binding ecosystem Architecture Decision Records (ADR-001–ADR-044 in `docs/adr/` and ADR-045–ADR-064 in `ARCHITECTURAL-DECISIONS.md`), see the umbrella workspace `docs/adr/` catalog and [EVIDENCE-CATALOG.md](../evidence/EVIDENCE-CATALOG.md).
 
 ## Status
 Accepted
@@ -102,10 +102,14 @@ public async Task<Result<Guid>> Handle(CreateProductCommand cmd, CancellationTok
 ```csharp
 var result = await sender.Send(command, ct);
 return result.IsSuccess
-    ? Results.Created($"/api/products/{result.Value}", result.Value)
-    : result.Error.Type == ErrorType.Validation
-        ? Results.UnprocessableEntity(result.Error)
-        : Results.Problem(result.Error.Description);
+    ? Results.CreatedAtRoute("GetProductById", new RouteValueDictionary { ["id"] = result.Value }, result.Value)
+    : result.Error.Type switch
+    {
+        ErrorType.Validation => Results.ValidationProblem(BuildValidationErrors(result.Error)),
+        ErrorType.NotFound => Results.NotFound(result.Error.Description),
+        ErrorType.Conflict => Results.Conflict(result.Error.Description),
+        _ => Results.Problem(result.Error.Description)
+    };
 ```
 
 **Unit tests:** Simple value assertions, no `Assert.Throws<>`:
@@ -118,7 +122,7 @@ Assert.Throws<DomainException>(() => Product.Create("", "desc", 10m, 0));
 var result = Product.Create("", "desc", 10m, 0);
 result.IsFailure.Should().BeTrue();
 result.Error.Code.Should().Be("Product.NameRequired");
-// 16/16 unit tests use this pattern in dotnet-enterprise-api
+// 27/27 unit test cases (23 AST methods) in EnterpriseApi.Tests.Unit avoid business-rule exception assertions
 ```
 
 ### Negative

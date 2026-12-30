@@ -1,6 +1,6 @@
 # HB-ADR-005: Pre-Handler Validation Pipeline (`EricksonLopez.Validation` & `EricksonLopez.Mediator`) over Domain-Only Validation
 
-> **Namespace Note (ADR-043)**: This is an Engineering Handbook pedagogical record (HB-ADR-005). For canonical binding ecosystem Architecture Decision Records (ADR-001–ADR-044 in `docs/adr/` and ADR-045–ADR-064 in `ARCHITECTURAL-DECISIONS.md`), see [docs/adr/](../../docs/adr/).
+> **Namespace Note (ADR-043)**: This is an Engineering Handbook pedagogical record (HB-ADR-005). For canonical binding ecosystem Architecture Decision Records (ADR-001–ADR-044 in `docs/adr/` and ADR-045–ADR-064 in `ARCHITECTURAL-DECISIONS.md`), see the umbrella workspace `docs/adr/` catalog and [EVIDENCE-CATALOG.md](../evidence/EVIDENCE-CATALOG.md).
 
 ## Status
 Accepted

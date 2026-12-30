@@ -1,6 +1,6 @@
 # HB-ADR-007: Ecosystem Dependency Tiers
 
-> **Namespace Note (ADR-043)**: This is an Engineering Handbook pedagogical record (HB-ADR-007). For canonical binding ecosystem Architecture Decision Records (ADR-001–ADR-044 in `docs/adr/` and ADR-045–ADR-064 in `ARCHITECTURAL-DECISIONS.md`), see [docs/adr/](../../docs/adr/).
+> **Namespace Note (ADR-043)**: This is an Engineering Handbook pedagogical record (HB-ADR-007). For canonical binding ecosystem Architecture Decision Records (ADR-001–ADR-044 in `docs/adr/` and ADR-045–ADR-064 in `ARCHITECTURAL-DECISIONS.md`), see the umbrella workspace `docs/adr/` catalog and [EVIDENCE-CATALOG.md](../evidence/EVIDENCE-CATALOG.md).
 
 ## Status
 Accepted
@@ -12,7 +12,7 @@ Accepted
 The `EricksonLopez.*` ecosystem is comprised of multiple packages with different responsibilities. We need a strict rule on how dependencies can flow to avoid cyclic dependencies, ensure zero-allocation capabilities at the core, and maintain a coherent architecture.
 
 ## Decision
-We establish a 4-group **pedagogical dependency hierarchy** aligned with the canonical 6-layer (`L0`–`L5`) architecture defined in [`docs/adr/ADR-001-ecosystem-dependency-tiers.md`](../../docs/adr/ADR-001-ecosystem-dependency-tiers.md) and `EricksonLopez.slnx` (`/01-L0-Foundation/`..`/05-L4-Adapters/`, `/07-Meta/`):
+We establish a 4-group **pedagogical dependency hierarchy** aligned with the canonical 6-layer (`L0`–`L5`) architecture defined in `docs/adr/ADR-001-ecosystem-dependency-tiers.md` and `EricksonLopez.slnx` (`/01-L0-Foundation/`..`/05-L4-Adapters/`, `/07-Meta/`):
 
 | Pedagogical Group | Canonical `ADR-001` / `EricksonLopez.slnx` Mapping | Architectural Constraint |
 |---|---|---|
